@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafePlate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --yellow:#ffd84d; --butter:#fff3b0; --leaf:#bfe6a8; --mist:#f3fbec; --green:#1e9e4a; --red:#d92d20; --amber:#ffc21a; --grey:#6b7280; --ink:#111; --font:"Nunito","Segoe UI",system-ui,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font-family:var(--font); font-size:17px; line-height:1.5; }
+
+  .hero { position:fixed; inset:0 auto 0 0; width:36%; background:var(--yellow); overflow:hidden; }
+  .hero svg, .hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .brand { position:absolute; top:22px; left:24px; z-index:2; margin:0; padding:6px 18px 8px; background:#fff; border-radius:14px; font-size:1.9rem; font-weight:900; letter-spacing:-.02em; line-height:1.15; }
+
+  main { margin-left:36%; padding:44px 56px 90px; max-width:calc(36% + 840px); }
+  h1 { margin:0; font-size:clamp(2.2rem,4vw,3.2rem); font-weight:900; line-height:1.05; letter-spacing:-.02em; }
+  .tag { margin:10px 0 30px; font-size:1.1rem; }
+
+  .block { background:var(--mist); border:2px solid var(--leaf); border-radius:20px; padding:22px; margin-bottom:18px; }
+  .block h2 { margin:0 0 14px; font-size:1.25rem; font-weight:800; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .tile { display:flex; align-items:center; gap:12px; padding:12px 14px; background:#fff; border:2px solid #cfd8c7; border-radius:14px; cursor:pointer; font-weight:600; transition:background .15s, border-color .15s; }
+  .tile:hover { border-color:var(--ink); }
+  .tile:has(input:checked) { background:#d9f3c9; border-color:var(--green); }
+  input[type=checkbox] { appearance:none; -webkit-appearance:none; flex:none; width:26px; height:26px; margin:0; border:3px solid var(--ink); border-radius:8px; background:#fff center/18px no-repeat; cursor:pointer; transition:background-color .15s; }
+  input[type=checkbox]:checked { background-color:var(--green); border-color:var(--green); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.5 3.5 6.5-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+
+  .dd { position:relative; }
+  .dd-btn { width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; font:inherit; font-weight:700; text-align:left; color:var(--ink); background:#fff; border:2px solid var(--ink); border-radius:14px; cursor:pointer; }
+  .dd-btn svg { width:20px; height:20px; flex:none; transition:transform .2s; }
+  .dd.open .dd-btn svg { transform:rotate(180deg); }
+  .dd-panel { position:absolute; z-index:5; left:0; right:0; top:calc(100% + 8px); background:#fff; border:2px solid var(--ink); border-radius:14px; padding:10px; box-shadow:0 12px 28px rgba(0,0,0,.18); opacity:0; visibility:hidden; transform:translateY(-6px); transition:opacity .18s, transform .18s, visibility .18s; }
+  .dd.open .dd-panel { opacity:1; visibility:visible; transform:none; }
+  .dd-panel input { width:100%; padding:10px 12px; font:inherit; border:2px solid #cfd8c7; border-radius:10px; margin-bottom:8px; }
+  .dd-panel ul { list-style:none; margin:0; padding:0; max-height:250px; overflow:auto; }
+  .dd-panel li { padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:600; }
+  .dd-panel li:hover, .dd-panel li.sel { background:var(--butter); }
+  .dd-panel li.none { color:var(--grey); font-weight:400; }
+  .or { margin:18px 0 8px; font-weight:700; }
+  .text { width:100%; padding:14px 16px; font:inherit; background:#fff; border:2px solid var(--ink); border-radius:14px; }
+
+  .go { margin-top:6px; padding:18px 34px; font:inherit; font-size:1.15rem; font-weight:900; color:var(--ink); background:var(--yellow); border:3px solid var(--ink); border-radius:16px; cursor:pointer; transition:transform .12s, background .12s; }
+  .go:hover { background:#ffe27a; transform:translateY(-2px); }
+  .err { min-height:1.5em; margin:12px 0 0; font-weight:800; color:var(--red); }
+
+  .res { margin-top:22px; border-radius:22px; overflow:hidden; border:3px solid var(--ink); animation:rise .4s ease both; }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  .banner { display:flex; align-items:center; gap:20px; padding:24px 26px; color:#fff; background:var(--grey); }
+  .banner svg { width:64px; height:64px; flex:none; background:#fff; border-radius:50%; padding:14px; }
+  .banner h2 { margin:0; font-size:clamp(2rem,4vw,2.8rem); font-weight:900; line-height:1; letter-spacing:-.02em; }
+  .banner p { margin:6px 0 0; font-size:1.1rem; font-weight:600; }
+  .SAFE .banner { background:var(--green); } .UNSAFE .banner { background:var(--red); }
+  .RISKY .banner { background:var(--amber); color:var(--ink); }
+  .SAFE svg { stroke:var(--green); } .UNSAFE svg { stroke:var(--red); } .RISKY svg { stroke:var(--ink); } .UNVERIFIED svg { stroke:var(--grey); }
+  .body { padding:22px 26px 26px; background:#fff; }
+  .meta { margin:0 0 16px; color:#444; }
+  .body h3 { margin:0 0 10px; font-size:1.15rem; font-weight:800; }
+
+  .finding { margin-bottom:14px; padding:14px 16px; background:#fff5f4; border-left:8px solid var(--red); border-radius:6px 14px 14px 6px; }
+  .finding.maybe { background:#fff9e0; border-color:var(--amber); }
+  .fhead { display:flex; justify-content:space-between; gap:12px; font-weight:900; font-size:1.2rem; }
+  .fhead span { font-size:.95rem; font-weight:700; }
+  .finding ol { margin:8px 0 0; padding-left:22px; }
+  .finding li { padding:3px 0; animation:rise .35s ease both; animation-delay:calc(var(--i) * 170ms); }
+  .finding li:last-child { font-weight:800; }
+  .good { padding:14px 16px; background:#ecf9e3; border-left:8px solid var(--green); border-radius:6px 14px 14px 6px; font-weight:600; }
+  .note { margin:0 0 14px; padding:12px 16px; background:#eef0f3; border-radius:14px; }
+  .swaps { margin-top:6px; padding:14px 16px; background:var(--mist); border:2px solid var(--leaf); border-radius:14px; }
+  .swaps p { margin:4px 0; }
+
+  @media (max-width:900px) {
+    .hero { position:relative; width:100%; height:190px; }
+    main { margin-left:0; max-width:none; padding:28px 18px 70px; }
+  }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<aside class="hero">
+  <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="600" height="800" fill="#ffd84d"/>
+    <circle cx="300" cy="400" r="240" fill="#ffe98a"/>
+    <circle cx="90" cy="150" r="46" fill="#ffe98a"/><circle cx="520" cy="230" r="30" fill="#ffe98a"/><circle cx="500" cy="620" r="40" fill="#ffe98a"/>
+    <path d="M0 690 Q150 640 300 690 T600 690 V800 H0Z" fill="#bfe6a8"/>
+    <ellipse cx="300" cy="610" rx="130" ry="14" fill="#e5b92e" opacity=".55"/>
+    <path d="M130 450 Q300 740 470 450Z" fill="#fff"/>
+    <path d="M150 482 Q300 700 450 482" fill="none" stroke="#bfe6a8" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="300" cy="450" rx="170" ry="26" fill="#e9f7df"/>
+    <g>
+      <ellipse cx="222" cy="410" rx="80" ry="34" transform="rotate(-25 222 410)" fill="#3e9e48"/>
+      <ellipse cx="380" cy="405" rx="80" ry="34" transform="rotate(25 380 405)" fill="#5bbf5e"/>
+      <ellipse cx="255" cy="352" rx="70" ry="30" transform="rotate(-50 255 352)" fill="#4cae52"/>
+      <ellipse cx="348" cy="346" rx="70" ry="30" transform="rotate(50 348 346)" fill="#8fdb7a"/>
+      <ellipse cx="300" cy="385" rx="84" ry="38" fill="#7ed36b"/>
+      <ellipse cx="300" cy="332" rx="38" ry="60" fill="#5bbf5e"/>
+    </g>
+    <g stroke="#2e7d32" stroke-width="3" stroke-linecap="round" opacity=".45"><path d="M170 425 L265 400"/><path d="M430 420 L335 398"/><path d="M300 290 L300 360"/></g>
+    <circle cx="228" cy="388" r="25" fill="#e8412f"/><circle cx="219" cy="380" r="6" fill="#fff" opacity=".5"/>
+    <circle cx="372" cy="372" r="23" fill="#e8412f"/><circle cx="364" cy="364" r="6" fill="#fff" opacity=".5"/>
+    <circle cx="300" cy="428" r="21" fill="#d6331f"/>
+    <circle cx="268" cy="352" r="27" fill="#8bc34a" stroke="#2e7d32" stroke-width="5"/><circle cx="268" cy="352" r="16" fill="#eaf6c9"/>
+    <circle cx="348" cy="402" r="22" fill="#8bc34a" stroke="#2e7d32" stroke-width="5"/><circle cx="348" cy="402" r="13" fill="#eaf6c9"/>
+    <ellipse cx="322" cy="322" rx="32" ry="22" fill="#c5e384"/><ellipse cx="322" cy="322" rx="20" ry="13" fill="#8bc34a"/><circle cx="322" cy="322" r="8" fill="#7b4b2a"/>
+    <g fill="#ffd84d"><circle cx="250" cy="425" r="5"/><circle cx="262" cy="436" r="5"/><circle cx="335" cy="440" r="5"/><circle cx="400" cy="395" r="5"/><circle cx="195" cy="400" r="5"/></g>
+    <g fill="#222"><circle cx="290" cy="395" r="8"/><circle cx="395" cy="425" r="8"/></g><g fill="#ffe98a"><circle cx="290" cy="395" r="3"/><circle cx="395" cy="425" r="3"/></g>
+  </svg>
+  <img src="/static/salad.jpg" alt="" onerror="this.remove()">
+  <p class="brand">SafePlate</p>
+</aside>
+
+<main>
+  <h1>Is your meal safe?</h1>
+  <p class="tag">Rule-based AI that explains why your meal is safe.</p>
+
+  <section class="block">
+    <h2>Which allergies do you have?</h2>
+    <div class="grid">
+      {% for a in allergens %}
+      <label class="tile"><input type="checkbox" name="allergy" value="{{ a }}">{{ a.replace('_', ' ').capitalize() }}</label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>What are you eating?</h2>
+    <div class="dd" id="dd">
+      <button type="button" class="dd-btn" id="ddBtn" aria-haspopup="listbox" aria-expanded="false">
+        <span id="ddLabel">Choose a dish</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 6 6-6"/></svg>
+      </button>
+      <div class="dd-panel">
+        <input type="text" id="ddSearch" placeholder="Search {{ dishes|length }} dishes" autocomplete="off" aria-label="Search dishes">
+        <ul id="ddList" role="listbox">
+          <li class="none" data-v="">No dish, I'll type the ingredients</li>
+          {% for d in dishes %}<li role="option" data-v="{{ d }}">{{ d.replace('_', ' ').title() }}</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+    <p class="or">Or type your own ingredients, separated by commas</p>
+    <input type="text" class="text" id="ingredients" placeholder="bread, butter, peanut butter, banana" aria-label="Ingredients">
+  </section>
+
+  <button class="go" id="go" type="button">Check my meal</button>
+  <p class="err" id="error" role="alert"></p>
+  <div id="result" aria-live="polite"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const pretty = s => s.replace(/_/g, " ");
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+let dish = "";
+
+// custom dropdown with search
+const dd = $("dd"), list = $("ddList");
+const closeDD = () => { dd.classList.remove("open"); $("ddBtn").setAttribute("aria-expanded", "false"); };
+$("ddBtn").addEventListener("click", () => {
+  const open = dd.classList.toggle("open");
+  $("ddBtn").setAttribute("aria-expanded", open);
+  if (open) setTimeout(() => $("ddSearch").focus(), 50);
+});
+function pick(li) {
+  dish = li.dataset.v;
+  $("ddLabel").textContent = dish ? li.textContent : "Choose a dish";
+  list.querySelectorAll("li").forEach(x => x.classList.toggle("sel", x === li && dish));
+  if (dish) $("ingredients").value = "";
+  closeDD();
+}
+list.addEventListener("click", e => { const li = e.target.closest("li"); if (li) pick(li); });
+$("ddSearch").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase();
+  list.querySelectorAll("li").forEach(li => li.style.display = li.dataset.v === "" || li.textContent.toLowerCase().includes(q) ? "" : "none");
+});
+$("ddSearch").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); const first = [...list.querySelectorAll("li")].find(li => li.dataset.v && li.style.display !== "none"); if (first) pick(first); }
+  if (e.key === "Escape") { closeDD(); $("ddBtn").focus(); }
+});
+document.addEventListener("click", e => { if (!dd.contains(e.target)) closeDD(); });
+
+$("ingredients").addEventListener("input", () => {
+  if ($("ingredients").value && dish) { dish = ""; $("ddLabel").textContent = "Choose a dish"; list.querySelectorAll("li").forEach(x => x.classList.remove("sel")); }
+});
+$("ingredients").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+$("go").addEventListener("click", check);
+
+const ICON = {
+  SAFE: '<path d="M5 13l5 5 9-11" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  UNSAFE: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke-width="3.2" stroke-linecap="round"/>',
+  RISKY: '<path d="M12 5v9M12 19v.5" fill="none" stroke-width="3.4" stroke-linecap="round"/>',
+  UNVERIFIED: '<path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 19v.5" fill="none" stroke-width="3" stroke-linecap="round"/>'
+};
+const TITLE = {SAFE: "Safe to eat", UNSAFE: "Not safe", RISKY: "Possible traces", UNVERIFIED: "Can't confirm"};
+
+function finding(allergen, chain, maybe) {
+  const rows = chain.split(" -> ").map((s, i) => `<li style="--i:${i}">${cap(pretty(s))}</li>`).join("");
+  return `<div class="finding ${maybe ? "maybe" : ""}"><div class="fhead"><span style="font-size:1.2rem">${cap(pretty(allergen))}</span><span>${maybe ? "May contain" : "Contains"}</span></div><ol>${rows}</ol></div>`;
+}
+
+async function check() {
+  const allergies = [...document.querySelectorAll("input[name=allergy]:checked")].map(x => x.value);
+  const err = $("error"); err.textContent = "";
+  let r;
+  try {
+    const res = await fetch("/api/check", { method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({allergies, dish, ingredients: $("ingredients").value}) });
+    r = await res.json();
+    if (!res.ok) { err.textContent = r.error; return; }
+  } catch (e) { err.textContent = "Can't reach the server. Make sure app.py is running."; return; }
+
+  const hits = Object.keys(r.unsafe).map(pretty).join(", "), maybe = Object.keys(r.risky).map(pretty).join(", ");
+  const sub = { SAFE: "No allergen match found, hidden ingredients included.",
+    UNSAFE: `Contains ${hits}. Don't eat this meal.`,
+    RISKY: `May contain traces of ${maybe}. Check the label or ask before eating.`,
+    UNVERIFIED: "No match found, but some ingredients are not in the knowledge base." }[r.verdict];
+  const name = dish ? $("ddLabel").textContent : "Your ingredients";
+
+  let html = `<section class="res ${r.verdict}"><div class="banner"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r.verdict]}</svg>
+    <div><h2>${TITLE[r.verdict]}</h2><p>${sub}</p></div></div><div class="body">
+    <p class="meta">${name}, checked for ${allergies.map(pretty).join(", ")}.</p>`;
+  const found = Object.entries(r.unsafe).map(([a, c]) => finding(a, c, false)).concat(Object.entries(r.risky).map(([a, c]) => finding(a, c, true)));
+  if (found.length) html += `<h3>How SafePlate worked it out</h3>` + found.join("");
+  else html += `<p class="good">We followed every ingredient, including hidden ones, and none matched your allergies.</p>`;
+  if (r.unknown.length) html += `<p class="note">Not in the knowledge base: <b>${r.unknown.map(pretty).join(", ")}</b>. SafePlate can't check these.</p>`;
+  const swaps = Object.entries(r.substitutions);
+  if (swaps.length) html += `<div class="swaps"><h3>Safer swaps</h3>` + swaps.map(([k, v]) => `<p>Replace <b>${pretty(k)}</b> with ${v.map(pretty).join(" or ")}.</p>`).join("") + `</div>`;
+  $("result").innerHTML = html + `</div></section>`;
+  $("result").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+}
+</script>
+</body>
+</html>
